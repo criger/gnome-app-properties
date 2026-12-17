@@ -12,6 +12,10 @@ Run on a disposable VM or test account first. Keep a copy of any existing local 
 ## Properties
 - Open apt-installed app, Flatpak export, Chrome PWA, AppImage launcher and manually installed app where available.
 - Read General, Advanced and History. Cancel without saving and verify file hashes unchanged.
+- With a disposable launcher, change all seven Advanced fields. Verify explicit confirmation, Cancel leaves files untouched, and Apply changes only targeted keys. Test launch manually; the editor itself never executes Exec.
+- Verify unset/false/true boolean choices and semicolon-delimited Categories. Reject nonexistent executable, invalid field code, relative or missing working directory and malformed boolean.
+- Test D-Bus activation only with a compatible test application. Confirm grouping and pinning after changing StartupWMClass.
+- Test undo and restore of Advanced changes and access to managed history when launcher is no longer visible.
 - Select PNG and SVG; reject a non-image, missing file and invalid theme/path. Apply only on explicit click.
 - Change base name and description, with localized entries and Desktop Actions present. Verify other bytes remain unchanged.
 - Check launch, pinning and app grouping. Check icon refresh on app grid and taskbar.
@@ -28,4 +32,4 @@ Run on a disposable VM or test account first. Keep a copy of any existing local 
 - Disable/uninstall extension; explicitly saved changes remain, menu item disappears. Restore using standalone editor.
 
 ## Status
-Pure JavaScript patch and rollback logic has been exercised in code mode. Run npm test and syntax checks locally. Run scripts/test-integration.sh to exercise real Gio persistence with disposable fixtures. Full GJS/GTK and GNOME Shell integration has not been executed in the authoring environment. Do not claim runtime verification until these checks pass.
+Pure JavaScript logic and controller tests are included. Runtime verification of the 0.2.0 changes is pending. Run npm test and syntax checks locally. Run scripts/test-integration.sh to exercise real Gio persistence with disposable fixtures. Full GJS/GTK and GNOME Shell integration has not been executed in the authoring environment. Do not claim runtime verification until these checks pass.

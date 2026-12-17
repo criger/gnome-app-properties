@@ -2,14 +2,14 @@
 
 A native GTK4 / Libadwaita application properties editor for GNOME Shell and Zorin OS. Inspired by KDE Plasma and Windows Properties, with reversible changes and no modifications to system files.
 
-**Version 0.1.0 — initial developer preview.** GNOME Shell 46 is the first target (Zorin OS 18). GNOME Shell and Zorin runtime testing is still required; the presence of a compatible API is not a test result.
+**Version 0.2.0 — developer preview.** GNOME Shell 46 is the first target (Zorin OS 18). GNOME Shell and Zorin runtime testing is still required; the presence of a compatible API is not a test result.
 
 ## Features
 
 - Adds **Properties** alongside the existing **App Details** when an application has a supported desktop ID. The original item is untouched.
 - Native General, Advanced and History views, with icon preview and a GTK file picker.
 - Change the base application name, description and icon (theme name or absolute path). No writes until Apply.
-- Inspect launch command, working directory, window class, activation type, desktop ID and effective launcher path. Launch-related fields are intentionally read-only in this version.
+- Edit launch command (Exec), working directory (Path), TryExec, window class, Terminal, D-Bus activation and Categories. The desktop ID and launcher paths remain read-only. Advanced edits require an additional confirmation.
 - Per-app undo and restore original, backed by a write-ahead journal. Existing local launchers are backed up, not deleted on restore.
 - Browse installed applications from extension preferences or run the editor independently if a third-party menu does not expose the GNOME AppMenu.
 - Independent of Zorin Taskbar Fisheye. Icon lookup, validation and file selection were adapted from that GPL-licensed project.
@@ -44,6 +44,14 @@ gjs -m src/editor.js
 gjs -m src/editor.js org.gnome.Software.desktop
 ```
 
+## Advanced properties
+
+Exec is a desktop-entry command, not an interactive shell command. The editor parses it and checks the executable without running it. Use absolute paths or executable names on PATH, double quotes for paths containing spaces, and valid field codes (e.g. %U, %F, %%). New/changed commands using deprecated or unknown field codes are rejected. Path must refer to an existing absolute directory when changed. TryExec must refer to an available executable. Terminal and D-Bus activation use a three-state selector (unset, false, true); unset removes the optional key. Categories use semicolon-delimited values, e.g. Utility;FileManager;. D-Bus activation requires application support; syntax validation alone cannot verify that a service exists or a launch will succeed. Existing unchanged launch fields are preserved. The editor never executes the entered command.
+
+An advanced change can affect application launch, visibility or window grouping. Apply asks for confirmation and uses the same journal as icon changes. If a managed launcher is hidden from Gio's normal list, it can be accessed from the application browser via its managed history entry or by its desktop ID. Desktop ID, effective launcher path, override target and file existence are intentionally read-only.
+
+Specification: https://specifications.freedesktop.org/desktop-entry/latest-single/
+
 ## Undo, rollback and uninstall
 
 Open Properties > History. Undo last change restores the previous revision; Restore original reverts all managed changes for that app. When the editor originally created a local override, restoring removes it. If a local launcher already existed, its prior bytes are restored.
@@ -72,12 +80,12 @@ No sudo, package modifications or system desktop file writes are required. The e
 
 - Menu injection is scoped to AppMenu.open and removed on disable; extension-owned items are destroyed. Other extensions that hook the same method may need compatibility testing.
 - GTK UI and disk operations run outside GNOME Shell in a separate GJS process.
-- Save reads the effective desktop file via Gio.DesktopAppInfo. Only Name, Comment and Icon are changed. Other fields, localized variants, comments and actions are preserved by targeted text replacement. Existing translations can override the base name/description.
+- Save reads the effective desktop file via Gio.DesktopAppInfo. Only the explicitly editable fields in General and Advanced are changed. Other fields, localized variants, comments and actions are preserved by targeted text replacement. Existing translations can override the base name/description.
 - A local launcher shadows the entire packaged entry, including future packaged updates. Restore original exposes the current system version again if no local launcher existed before.
 - Writes use an etag for existing files and a same-directory temporary file with a no-overwrite move for new files. A per-app lock coordinates editor instances, and the journal detects interrupted changes. External programs do not honor this lock: conflict checks reduce but cannot eliminate all filesystem races (notably deletion).
 - No support yet for nested user-local desktop IDs, non-UTF-8 files, symbolic-link local launchers, unsupported IDs or launchers larger than 128 KiB. Refusal is preferred to guessing.
 - Icons are referenced rather than copied; do not move/delete your custom icon file. Existing Fisheye overrides may still take precedence on that taskbar. Shell icon caching and running app icons may require restarting the app or session.
-- Package/source labels are inferred from paths and are not a package-manager audit. Global restore, command editing and localization editing are intentionally deferred.
+- Package/source labels are inferred from paths and are not a package-manager audit. Global restore and localization editing are intentionally deferred.
 - Journal stores up to 100 active revisions per app. No automatic backups are pruned while needed for rollback.
 
 ## Development
@@ -85,10 +93,15 @@ No sudo, package modifications or system desktop file writes are required. The e
 ```text
 extension.js        Shell menu integration
 prefs.js            Fallback application browser launcher
-src/editor.js       GTK4/Adwaita properties editor
-src/icons.js        Reused icon lookup, validation and selection
-src/core.js         Pure JavaScript patch and rollback planning
-src/store.js        Gio-based launcher persistence and journal
+src/editor.js                 GTK4/Adwaita composition and lifecycle
+src/views/                   Focused General, Advanced, History and picker views
+src/properties-controller.js  Apply, confirmation, navigation and rollback
+src/fields.js                 Editable field definitions and pure validation
+src/icons.js                  Reused icon lookup and selection
+src/validation.js             Gio/GLib validation without GTK
+src/core.js                   Pure desktop patch and rollback planning
+src/store.js                  Application use case and transaction orchestration
+src/*-repository.js           Launcher, file and journal persistence
 test/core.test.js   Node unit tests
 install.sh          Install / update for the current user
 uninstall.sh        Remove integration, retain launcher backups

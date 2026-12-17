@@ -53,55 +53,40 @@ export function defaultIconPath(row)
     }
 }
 
-export function imageFileError(path)
+export function chooseIcon(window, currentPath, callback)
 {
-    if (!GLib.path_is_absolute(path))
-        return 'Use an absolute file path (starting with /).';
-
-    const file = Gio.File.new_for_path(path);
-
-    if (!file.query_exists(null))
-        return 'That icon file does not exist.';
-
-    try
-    {
-        const info = file.query_info(
-            'standard::type,standard::content-type',
-            Gio.FileQueryInfoFlags.NONE, null);
-
-        if (info.get_file_type() !== Gio.FileType.REGULAR)
-            return 'Choose a regular image file.';
-
-        const type = info.get_content_type() ?? '';
-
-        if (!type.startsWith('image/') &&
-            !['application/x-ico', 'application/ico'].includes(type))
-        {
-            return 'Choose an image file, for example PNG, SVG or WebP.';
-        }
-    }
-    catch (error)
-    {
-        return 'Cannot read the selected icon file.';
-    }
-
-    return '';
-}
-
-
-export function chooseIcon(window, currentPath, callback) {
-    const dialog = new Gtk.FileDialog({title:'Choose application icon', modal:true});
+    const dialog = new Gtk.FileDialog({title: 'Choose application icon', modal: true});
     const filter = new Gtk.FileFilter();
     filter.set_name('Images');
-    for (const mime of ['image/png','image/svg+xml','image/webp','image/jpeg','image/x-icon','image/vnd.microsoft.icon'])
+    for (const mime of
+    [
+        'image/png',
+        'image/svg+xml',
+        'image/webp',
+        'image/jpeg',
+        'image/x-icon',
+        'image/vnd.microsoft.icon',
+    ])
         filter.add_mime_type(mime);
+
     dialog.set_default_filter(filter);
-    if (currentPath && GLib.path_is_absolute(currentPath) && GLib.file_test(currentPath, GLib.FileTest.IS_REGULAR))
+    if (currentPath && GLib.path_is_absolute(currentPath) &&
+        GLib.file_test(currentPath, GLib.FileTest.IS_REGULAR))
         dialog.set_initial_file(Gio.File.new_for_path(currentPath));
-    dialog.open(window,null,(picker,result)=>{
+
+    dialog.open(window, null, (picker, result) =>
+    {
         let file;
-        try {file=picker.open_finish(result);} catch {return;}
-        const path=file?.get_path();
-        if (path) callback(path);
+        try
+        {
+            file = picker.open_finish(result);
+        }
+        catch
+        {
+            return;
+        }
+        const path = file?.get_path();
+        if (path)
+            callback(path);
     });
 }
