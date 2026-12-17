@@ -49,7 +49,18 @@ function parse(text) {
     if(key.get_string(GROUP,'Type')!=='Application') throw new Error('Only application launchers are supported.');
     return key;
 }
-const value=(key,name)=>key.has_key(GROUP,name)?key.get_string(GROUP,name):'';
+// g_key_file_has_key() is skipped by GObject Introspection. GJS exposes
+// get_string(), which throws a typed GError for a missing key.
+function value(key,name) {
+    try {
+        return key.get_string(GROUP,name);
+    } catch (error) {
+        if (error.matches?.(GLib.KeyFileError, GLib.KeyFileError.KEY_NOT_FOUND))
+            return '';
+        // Missing optional keys are normal; malformed data and other errors are not.
+        throw error;
+    }
+}
 function emptyState(id) {return {version:1,id,steps:[],events:[],pending:null};}
 function loadJournal(id,current) {
     checkDir(STATE);
