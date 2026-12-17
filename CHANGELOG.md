@@ -10,3 +10,10 @@
 
 ### Runtime fixes
 - Replace non-introspectable GLib.KeyFile.has_key with get_string and typed missing-key handling. Add regression assertions for optional launcher fields.
+
+## 0.2.0 — advanced editing and maintainability
+- Enable Exec, Path, TryExec, StartupWMClass, Terminal, DBusActivatable and Categories with explicit confirmation, validation and the existing rollback journal.
+- Separate focused views, controller, field rules, validation, use case and repositories. Apply Allman formatting to changed JavaScript.
+- Keep launcher identity read-only; include managed launcher IDs in recovery browser.
+- Add regression tests and fail-fast syntax checking including integration files. No new runtime dependencies.
+- GNOME/GJS runtime verification remains pending.
