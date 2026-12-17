@@ -1,0 +1,10 @@
+{
+  "uuid": "app-properties@criger.github.io",
+  "name": "Application Properties",
+  "description": "Inspect and safely customize application launchers without replacing GNOME's App Details.",
+  "shell-version": [
+    "46"
+  ],
+  "version": 1,
+  "url": "https://github.com/criger/gnome-app-properties"
+}

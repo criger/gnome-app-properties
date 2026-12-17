@@ -1,0 +1,10 @@
+{
+  "name": "gnome-app-properties",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "check": "find src test -name '*.js' -exec node --check {} \\; && node --check extension.js && node --check prefs.js"
+  }
+}
