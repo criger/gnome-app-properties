@@ -38,7 +38,7 @@ export default class ApplicationPropertiesExtension extends Extension {
         entry={id,item,destroyId:0};
         item.connect('activate',()=>{
             try {
-                Gio.Subprocess.new(['gjs','-m',this.dir.get_child('src/editor.js').get_path(),entry.id],Gio.SubprocessFlags.NONE);
+                Gio.Subprocess.new(['gjs','-m',this.dir.get_child('src').get_child('editor.js').get_path(),entry.id],Gio.SubprocessFlags.NONE);
                 Main.overview.hide();
             } catch(e) {Main.notifyError('Application Properties',e.message);}
         });

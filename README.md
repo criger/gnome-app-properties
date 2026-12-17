@@ -16,23 +16,24 @@ A native GTK4 / Libadwaita application properties editor for GNOME Shell and Zor
 
 ## Install
 
-Requirements: GNOME Shell 46, GJS, GTK 4.10+ (Gtk.FileDialog), Libadwaita, zip. These are normally available on Zorin OS 18 except possibly zip. Node.js is only needed for tests.
+Requirements: GNOME Shell 46, GJS, GTK 4.10+ (Gtk.FileDialog), Libadwaita, zip. No sudo, Node.js or npm is required to install. On Zorin OS 18 / Ubuntu 24.04, missing runtime dependencies can be installed separately using the distribution package manager (gjs, gir1.2-gtk-4.0, gir1.2-adw-1, zip).
 
 ```bash
 git clone https://github.com/criger/gnome-app-properties.git
 cd gnome-app-properties
-# If the preview pull request has not been merged:
-git switch feature/v0.1.0
-bash scripts/check.sh
-bash scripts/package.sh
-gnome-extensions install dist/app-properties@criger.github.io.shell-extension.zip
+./install.sh
 ```
 
-Log out and back in if GNOME has not discovered the new extension. Enable it:
+The installer checks the shell version and runtime dependencies, builds the extension ZIP, installs for the current user and enables the extension or queues activation for the next login. If the shell has not discovered the extension yet, log out and back in. It never restarts your desktop session or changes GNOME's global extension switch.
+
+For updates:
 
 ```bash
-gnome-extensions enable app-properties@criger.github.io
+git pull --ff-only
+./install.sh
 ```
+
+Log out and back in after an update to ensure GNOME loads the new JavaScript modules.
 
 Right-click an app on the GNOME dash, application grid or compatible taskbar. Select **Properties**. Zorin's published taskbar inherits GNOME's AppMenu; the Zorin start menu may have a separate implementation. If Properties is not present, use the extension preferences and select **Browse installed applications**.
 
@@ -62,7 +63,7 @@ gnome-extensions disable app-properties@criger.github.io
 Restore any desired launchers before uninstalling, or use the standalone editor from the cloned repo afterward.
 
 ```bash
-gnome-extensions uninstall app-properties@criger.github.io
+./uninstall.sh
 ```
 
 No sudo, package modifications or system desktop file writes are required. The editor will refuse to overwrite a launcher changed externally. If a process crashes while holding a journal lock, close all editor processes, inspect the journal, and remove only the corresponding empty `.lock` directory under the state directory before retrying. Never remove a lock while a writer is active.
@@ -89,10 +90,12 @@ src/icons.js        Reused icon lookup, validation and selection
 src/core.js         Pure JavaScript patch and rollback planning
 src/store.js        Gio-based launcher persistence and journal
 test/core.test.js   Node unit tests
+install.sh          Install / update for the current user
+uninstall.sh        Remove integration, retain launcher backups
 scripts/            Checks and extension packaging
 ```
 
-Run `bash scripts/check.sh`. On a machine with GJS and GTK4, also run `bash scripts/test-integration.sh` to exercise actual launcher and journal operations in isolated XDG directories. No real launchers are used. See [manual test plan](docs/TESTING.md) before merging the preview.
+Run `bash scripts/check.sh`. On a machine with GJS and GTK4, also run `bash scripts/test-integration.sh` to exercise actual launcher and journal operations in isolated XDG directories. No real launchers are used. See [manual test plan](docs/TESTING.md) before using the preview on important launchers.
 
 ## License
 

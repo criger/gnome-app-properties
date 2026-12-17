@@ -10,7 +10,7 @@ export default class ApplicationPropertiesPreferences extends ExtensionPreferenc
         const group=new Adw.PreferencesGroup({title:'Application editor',description:'Open an application from the list, or right-click its icon and choose Properties. App Details remains unchanged.'});
         const row=new Adw.ActionRow({title:'Browse installed applications',subtitle:'Also works when a third-party menu is not supported.'});
         const button=new Gtk.Button({label:'Open',valign:Gtk.Align.CENTER});
-        button.connect('clicked',()=>Gio.Subprocess.new(['gjs','-m',this.dir.get_child('src/editor.js').get_path()],Gio.SubprocessFlags.NONE));
+        button.connect('clicked',()=>Gio.Subprocess.new(['gjs','-m',this.dir.get_child('src').get_child('editor.js').get_path()],Gio.SubprocessFlags.NONE));
         row.add_suffix(button);group.add(row);page.add(group);
         const safety=new Adw.PreferencesGroup({title:'Safety',description:'Changes are saved only to user-local launchers. A write-ahead journal supports per-app undo and restore. Disabling the extension removes the menu integration but keeps explicitly saved launcher edits.'});
         page.add(safety);window.add(page);
